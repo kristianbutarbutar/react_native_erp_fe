@@ -16,11 +16,13 @@ import {
 } from 'react-native';
 import ProductPanel from './ecom/ProductPanel';
 import { getObjectRecords } from './apiService';
-import { CHART_OBJECT_ID } from './global';
+import { CHART_OBJECT_ID, ecom_app_setting, object_mn } from './global';
 import { getCookies, formatIDRCurrency } from './ecom/ts/public';
 import { dropItem } from './panel/ts/Derado';
 import OrderStage from './ecom/OrderStage';
 import GuestChat from './GuestChat';
+import { ObjectPanel } from './customer/ObjectPanel'; // Imported SettingPanel component
+import { GeneralPanel } from './ecom/GeneralPanel'; // Imported GeneralPanel component
 
 const PALETTE = {
   blue: '#4A6984',
@@ -57,6 +59,7 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
   const [cartRecords, setCartRecords] = useState<CartRecord[]>([]);
   const [isCartPopupOpen, setIsCartPopupOpen] = useState<boolean>(false);
   const [loadingCart, setLoadingCart] = useState<boolean>(false);
+  const [publicSession, setPublicSession] = useState<string>("");  
 
   const [deleteTargetRecord, setDeleteTargetRecord] = useState<CartRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
@@ -64,6 +67,9 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
   const [cartOrderRecord, setCartOrderRecord] = useState<CartRecord | null>(null);
   const [loadingEditRecord, setLoadingEditRecord] = useState<boolean>(false);
   const [showGuestChatModal, setShowGuestChatModal] = useState<boolean>(false);
+
+  // SettingPanel States
+  const [showSettingPanel, setShowSettingPanel] = useState<boolean>(false);
 
   // Search States
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -73,6 +79,10 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
 
   // Animated opacity for search prompt / "Search here" animation
   const searchPromptAnim = useRef(new Animated.Value(0.4)).current;
+
+  const authenticateMe = ( tokenSession: string) => {
+    setPublicSession(tokenSession);
+  }
 
   useEffect(() => {
     Animated.loop(
@@ -96,6 +106,7 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
 
   // Scroll-aware header visibility state for mobile dimension
   const [isHeaderVisible, setIsHeaderVisible] = useState<boolean>(true);
+  const [generalPanelTitle, setGeneralPanelTitle] = useState<string>('');
   const lastScrollY = useRef(0);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -122,8 +133,12 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
   const fetchCartRecords = useCallback(async () => {
     setLoadingCart(true);
     try {
-      const cookies = getCookies({ attribute: ['public-client'] });
-      const publicClient = cookies['public-client'] || cookies['public_client'] || '';
+      let publicClient = publicSession;
+      if (!publicSession){
+            const cookies = getCookies({ attribute: ['public-client'] });
+            publicClient = cookies['public-client'] || cookies['public_client'] || '';
+            setPublicSession(publicClient);
+      } 
 
       if (!publicClient) {
         setCartRecords([]);
@@ -133,8 +148,7 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
       }
 
       const response = await getObjectRecords({
-        objectid: CHART_OBJECT_ID,
-        whereClause: [{ col_name: 'createdby', value: publicClient }],
+        objectid: CHART_OBJECT_ID, whereClause: [{ col_name: 'createdby', value: publicClient }],
         filterColumns: [],
       });
 
@@ -148,18 +162,31 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
     } finally {
       setLoadingCart(false);
     }
-  }, []);
+  }, [publicSession]);
 
   useEffect(() => {
     fetchCartRecords();
   }, [fetchCartRecords]);
 
+  const generalPanelTitleFunc = (title: string)=> {
+    setGeneralPanelTitle(title);
+  }
   const handleCartClick = () => {
     const nextState = !isCartPopupOpen;
     setIsCartPopupOpen(nextState);
     if (nextState) {
       fetchCartRecords();
     }
+  };
+
+  const handleMeClick = () => {
+    setIsMobileMenuOpen(false);
+    setShowSettingPanel(true);
+  };
+
+  const handleTraceCloseSetting = (closeReason: string) => {
+    console.log('[EcommercePanel] SettingPanel closed with telemetry:', closeReason);
+    setShowSettingPanel(false);
   };
 
   const parseProductName = (rawPid: string = ''): string => {
@@ -369,7 +396,7 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
                 )}
               </View>
 
-              <TouchableOpacity style={styles.menuItem}>
+              <TouchableOpacity style={styles.menuItem} onPress={handleMeClick}>
                 <Text style={styles.menuIcon}>👤</Text>
                 <Text style={[styles.menuText, { color: textColor }]}>Me</Text>
               </TouchableOpacity>
@@ -450,7 +477,7 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
                         <Text style={styles.mobileMenuRowText}>Cart ({cartCount})</Text>
                       </TouchableOpacity>
 
-                      <TouchableOpacity style={styles.mobileMenuRow} onPress={() => setIsMobileMenuOpen(false)}>
+                      <TouchableOpacity style={styles.mobileMenuRow} onPress={handleMeClick}>
                         <Text style={styles.menuIcon}>👤</Text>
                         <Text style={styles.mobileMenuRowText}>Me</Text>
                       </TouchableOpacity>
@@ -465,6 +492,7 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
                         <Text style={styles.menuIcon}>💬</Text>
                         <Text style={styles.mobileMenuRowText}>Chat</Text>
                       </TouchableOpacity>
+
                     </View>
                   </>
                 )}
@@ -620,6 +648,24 @@ export const EcommercePanel: React.FC<EcommercePanelProps> = ({ domainFunc, subd
             </View>
           </View>
         </View>
+      )}
+
+      {/* ================= SETTING PANEL OVERLAY WITH GENERAL PANEL ================= */}
+      {showSettingPanel && (
+        <GeneralPanel
+          title={generalPanelTitle}
+          onClose={() => handleTraceCloseSetting('user_closed')}
+          onExpand={() => console.log('[GeneralPanel] Expanded')}
+          footerContent={<Text style={styles.footerText}>&copy; amgreat.id</Text>}
+        >
+          <ObjectPanel
+            formid={object_mn}
+            menuid={ecom_app_setting}
+            pid={''}
+            sessionId={sessionid}
+            generalPanelTitleFunc = {generalPanelTitleFunc}
+          />
+        </GeneralPanel>
       )}
     </View>
   );

@@ -1,7 +1,8 @@
 // apiutil.ts
+import { __callp } from './callapi';
 
 // Configurable API Base URL & Endpoints
-export const API_BASE_URL = 'http://localhost:3001';
+export const API_BASE_URL = '';
 export const GET_LIST_ENDPOINT = `${API_BASE_URL}/api/get-list`;
 export const GET_OBJECT_SCHEMA_ENDPOINT = `${API_BASE_URL}/api/get-object-schema`;
 
@@ -25,21 +26,7 @@ export const getList = async <T = any>(
     endpoint: string = GET_LIST_ENDPOINT
 ): Promise<T> => {
     try {
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data: T = await response.json();
-        return data;
+        return await __callp(payload, endpoint);
     } catch (error) {
         console.error('Error calling getList API:', error);
         throw error;
@@ -56,21 +43,7 @@ export const getObjectSchema = async <T = any>(
     endpoint: string = GET_OBJECT_SCHEMA_ENDPOINT
 ): Promise<T> => {
     try {
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data: T = await response.json();
-        return data;
+        return await __callp(payload, endpoint);
     } catch (error) {
         console.error('Error calling getObjectSchema API:', error);
         throw error;

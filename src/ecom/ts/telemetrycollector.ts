@@ -1,4 +1,5 @@
 import {createForm} from './../../panel/ts/NewPanel';
+import { __callp } from './../../callapi';
 
 export interface TelemetryInput {
   userAgent: string;

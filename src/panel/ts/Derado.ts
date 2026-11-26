@@ -1,12 +1,14 @@
 // panel/ts/Derado.ts
 import {DOMAIN_WEB} from '../../global';
 import {showForm} from './../../apiService';
+import { __callp } from './../../callapi';
 
 export const DROP_OBJECT_ENDPOINT = `${DOMAIN_WEB()}/api/drop-object`;
 export const DROP_ENDPOINT = `${DOMAIN_WEB()}/api/drop`;
 
 export interface DropItemPayload {
-    tableName: string;
+    tableName?: string;
+    objectid?: string;
     recordid: string;
     sessionid?: string;
     [key: string]: any;
@@ -45,7 +47,7 @@ export async function dropItem(
     payload: DropItemPayload,
     endpoint: string = DROP_OBJECT_ENDPOINT
 ): Promise<DropItemResult> {
-    const tableName = payload?.tableName?.trim();
+    const tableName = payload?.tableName?.trim() || payload?.objectid?.trim();
     const recordid = payload?.recordid;
 
     if (!tableName) {
@@ -76,21 +78,7 @@ export async function dropItem(
             sessionid: payload.sessionid || '',
         };
 
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Session-Token': `${__payload.sessionid}` || "",
-            },
-            body: JSON.stringify(__payload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data = await response.json();
+        const data = await __callp(__payload, endpoint);
         return {
             success: true,
             data,
@@ -116,37 +104,19 @@ export async function drop(
     endpoint: string = DROP_ENDPOINT
 ): Promise<DropResult> {
     const tableName = payload?.tableName?.trim();
-
     if (!tableName) {
         return {
             success: false,
             error: "Missing required parameter 'tableName'.",
         };
     }
-
     try {
         const apiPayload = {
             tableName,
             sessionid: payload.sessionid || '',
             columns: payload.columns,
         };
-
-        console.log('Call API:', endpoint, 'Payload =>', JSON.stringify(apiPayload));
-
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(apiPayload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data = await response.json();
+        const data = await __callp(apiPayload, endpoint);
         return {
             success: true,
             data,

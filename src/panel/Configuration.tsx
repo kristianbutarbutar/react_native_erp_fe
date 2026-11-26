@@ -35,7 +35,7 @@ export interface TabItem {
     label: string;
     pid?: string;
     level?: number;
-    icon: string;
+    icon?: string;
     formid?: string;
     target_tsx?: string;
     [key: string]: any;
@@ -252,6 +252,12 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
     // FormAssigner Modal State
     const [isFormAssignerOpen, setIsFormAssignerOpen] = useState<boolean>(false);
 
+    // ViewPanel Modal State
+    const [isViewPanelOpen, setIsViewPanelOpen] = useState<boolean>(false);
+    const [selectedRecordId, setSelectedRecordId] = useState<string>('');
+    const [viewPanelFormId, setViewPanelFormId] = useState<string>('');
+    const [viewPanelTitle, setViewPanelTitle] = useState<string>('');
+
     // Deletion Clarification Modal State
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
     const [deleting, setDeleting] = useState<boolean>(false);
@@ -266,7 +272,6 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
         setCustomTabsBoxes((prev) => {
             const index = prev.findIndex((b) => b.tabBoxName === currentBoxName);
             if (index >= 0) {
-                // Keep the current box and everything before it, remove everything below it
                 return prev.slice(0, index + 1);
             }
             return prev;
@@ -320,7 +325,7 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
 
     // Trigger getTabs on tab click, populate custom tabs box, and handle active selection/highlighting
     const handleTabClickFetchSubTabs = async (tabItem: TabItem, currentBoxName?: string) => {
-        const tabId = tabItem.id;// || getFormId(tabItem);
+        const tabId = tabItem.id;
         if (!tabId) return;
 
         setIsTransitioning(true);
@@ -410,7 +415,7 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
         };
     }, []);
 
-    // 2. On Parent Tab Click: Drop specific/all tabs boxes, clear content first, then fetch child tabs & load target TSX
+    // 2. On Parent Tab Click
     const handleSelectParent = async (parentTab: TabItem) => {
         customTabsBoxes.forEach((box) => {
             dropTabsBox(box.tabBoxName);
@@ -453,7 +458,7 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
         }
     };
 
-    // 3. On Child Tab Click: Clear content first, then load child target TSX
+    // 3. On Child Tab Click
     const handleSelectChild = async (childTab: TabItem) => {
         customTabsBoxes.forEach((box) => {
             dropTabsBox(box.tabBoxName);
@@ -462,7 +467,7 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
         await handleTabClickFetchSubTabs(childTab);
     };
 
-    // 4. On Custom Sub-Tab Click (Dynamic Tabs Boxes): Highlight and load target component with props
+    // 4. On Custom Sub-Tab Click
     const handleSelectCustomTab = async (tItem: any, boxItem: CustomTabsBoxItem) => {
         setActiveCustomBoxItem(boxItem);
         setSelectedCustomTabItem(tItem);
@@ -605,6 +610,32 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
 
         if (action === 'Add Child') {
             setIsFormAssignerOpen(true);
+        } else if (action === 'Edit') {
+            const isChildTrigger = type === 'child';
+            const isCustomBoxTrigger = type && type.startsWith('child_tab_');
+            const targetTab = isChildTrigger
+                ? selectedChild
+                : isCustomBoxTrigger
+                    ? (selectedCustomTabItem || activeTab)
+                    : selectedParent;
+
+            if (!targetTab) {
+                alert('No item selected to edit.');
+                return;
+            }
+            const recordId = targetTab.id || selectedCustomTabItem?.tabid;
+            const formId = object_mn;
+            const title = targetTab.label || targetTab.tablabel || 'Record Details';
+
+            if (!recordId) {
+                alert('Selected tab item has no valid ID.');
+                return;
+            }
+
+            setSelectedRecordId(recordId);
+            setViewPanelFormId(formId);
+            setViewPanelTitle(title);
+            setIsViewPanelOpen(true);
         } else if (action === 'Add Tab Box') {
             const boxName = prompt('Enter Tab Box Name:');
             if (boxName) {
@@ -622,7 +653,7 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
                             parenttab: parentId || 'ROOT',
                             tabid: 'sample_tab_1',
                             tablabel: 'Sample Sub Tab',
-                            formid: 'e11f7c82-419b-4e12-b94d-7a3b2c1d0e5f',
+                            formid: object_mn,
                             target_tsx: 'ObjectRecords',
                             icon: 'folder',
                             parentrecordid: 'rec_01',
@@ -720,11 +751,9 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
         return createPortal(content, document.body);
     };
 
-    // Evaluate exact parent ID, label, and root menu context based on origin trigger source
     const isChildTrigger = menuTriggerSource === 'child';
     const isCustomBoxTrigger = menuTriggerSource && menuTriggerSource.startsWith('child_tab_');
 
-    // 1. Parent Object assignment context (Using selected child's tab.id coming from DYNAMIC CUSTOM TABS BOXES when triggered there)
     const assignerParentId = isChildTrigger && selectedChild
         ? (selectedChild.id || getFormId(selectedChild))
         : isCustomBoxTrigger && selectedCustomTabItem
@@ -739,7 +768,6 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
 
     const assignerFormLevel = isChildTrigger ? 3 : isCustomBoxTrigger ? 4 : 2;
 
-    // 2. Root Menu Context assignment
     const assignerRootMenuId = selectedParent?.id || getFormId(selectedParent) || '';
     const assignerRootMenuLabel = selectedParent?.label || 'Root Menu';
 
@@ -912,7 +940,7 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
                     </View>
                 )}
 
-                {/* ================= DYNAMIC CUSTOM TABS BOXES (UNDER CHILD TABS) ================= */}
+                {/* ================= DYNAMIC CUSTOM TABS BOXES ================= */}
                 {(!isExpanded || !isDesktop) &&
                     customTabsBoxes.map((box, boxIdx) => (
                         <View
@@ -975,7 +1003,6 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
                                 </View>
 
                                 <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                                    {/* Hamburger Menu Button for Custom Box */}
                                     <TouchableOpacity
                                         style={[styles.hamburgerButton, isDesktop && styles.desktopCompactHamburger]}
                                         onPress={() => {
@@ -988,7 +1015,6 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
                                         <HamburgerIcon color="#475569" size={isDesktop ? 10 : 16} />
                                     </TouchableOpacity>
 
-                                    {/* Close / Drop Button for Custom Box */}
                                     <TouchableOpacity
                                         style={[styles.hamburgerButton, isDesktop && styles.desktopCompactHamburger]}
                                         onPress={() => dropTabsBox(box.tabBoxName)}
@@ -1073,6 +1099,15 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
                             style={styles.popupMenuItem}
                             onPress={() => {
                                 const matchedBox = customTabsBoxes.find((b) => b.tabBoxName === activeMenuType);
+                                handleMenuAction('Edit', activeMenuType, matchedBox);
+                            }}
+                        >
+                            <Text style={styles.popupMenuItemText}>Edit</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.popupMenuItem}
+                            onPress={() => {
+                                const matchedBox = customTabsBoxes.find((b) => b.tabBoxName === activeMenuType);
                                 handleMenuAction('Add Tab Box', activeMenuType, matchedBox);
                             }}
                         >
@@ -1099,6 +1134,37 @@ export const Configuration: React.FC<ConfigurationProps> = ({ children }) => {
                     </View>
                 </View>
             )}
+
+            {/* VIEW PANEL MODAL PORTAL */}
+            {isViewPanelOpen &&
+                renderPortal(
+                    <View style={styles.formAssignerOverlay}>
+                        <TouchableOpacity
+                            style={styles.popupBackdrop}
+                            activeOpacity={1}
+                            onPress={() => setIsViewPanelOpen(false)}
+                        />
+                        <View style={styles.formAssignerModalContainer}>
+                            <ViewPanel
+                                key={`viewpanel-${selectedRecordId}`}
+                                visible={isViewPanelOpen}
+                                onClose={() => setIsViewPanelOpen(false)}
+                                onDeleteSuccess={() => {
+                                    setIsViewPanelOpen(false);
+                                }}
+                                onEditSuccess={() => {
+                                    if (selectedParent) {
+                                        handleSelectParent(selectedParent);
+                                    }
+                                }}
+                                title={viewPanelTitle}
+                                tableName={viewPanelFormId}
+                                recordid={selectedRecordId}
+                                sessionId={SESSION_ID}
+                            />
+                        </View>
+                    </View>
+                )}
 
             {/* FORM ASSIGNER MODAL PORTAL */}
             {isFormAssignerOpen &&
@@ -1446,65 +1512,6 @@ const styles = StyleSheet.create({
         fontSize: 9,
         color: '#94A3B8',
         fontFamily: 'monospace',
-    },
-
-    placeholderBox: {
-        width: '100%',
-        maxWidth: 720,
-        padding: 0,
-        margin: 0,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    placeholderTitle: {
-        fontSize: 12,
-        fontWeight: '700',
-        color: '#0F172A',
-        padding: 0,
-        margin: 0,
-        marginBottom: 4,
-        textAlign: 'center',
-    },
-    placeholderSubtext: {
-        fontSize: 12,
-        color: '#64748B',
-        marginBottom: 20,
-        textAlign: 'center',
-    },
-    mockFormCard: {
-        width: '100%',
-        backgroundColor: '#F8FAFC',
-        borderWidth: 1,
-        borderColor: '#E2E8F0',
-        borderRadius: 8,
-        padding: 20,
-    },
-    mockFormHeader: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: '#334155',
-        marginBottom: 6,
-    },
-    mockFormDescription: {
-        fontSize: 11,
-        color: '#94A3B8',
-        lineHeight: 16,
-    },
-
-    emptyContentBox: {
-        padding: 2,
-        alignItems: 'center',
-    },
-    emptyContentTitle: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: '#334155',
-        marginBottom: 4,
-    },
-    emptyContentSubtext: {
-        fontSize: 12,
-        color: '#94A3B8',
-        textAlign: 'center',
     },
 
     mobilePadding: {

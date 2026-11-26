@@ -1,5 +1,5 @@
 // panel/ts/FormsChilds.ts
-
+import { __callp } from './../../callapi';
 import { drop } from './Derado';
 import {DOMAIN_WEB} from '../../global';
 
@@ -93,24 +93,10 @@ export async function showForms(
             whereClause: payload?.whereClause ?? DEFAULT_SHOW_FORMS_PAYLOAD.whereClause,
             ...(payload?.sessionId ? { sessionId: payload.sessionId } : {}),
         };
-
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(apiPayload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data = await response.json();
+        const data = await __callp(apiPayload, endpoint);
         return {
-            success: true,
-            data,
+            success:true,
+            data:data,
         };
     } catch (err: any) {
         console.error('Error in showForms (FormsChilds):', err);
@@ -143,7 +129,6 @@ export async function saveFormChilds(
         // 1. Delete existing records for the parentid via drop (Derado)
         if (recordid) {
             try {
-                console.log(`Attempting drop for parent pid: ${recordid}`);
                 const dropResponse = await drop({
                     tableName: tableName,
                     sessionid: sessionId,
@@ -155,7 +140,7 @@ export async function saveFormChilds(
                         },
                     ],
                 });
-                console.log('drop response:', dropResponse);
+                console.log( dropResponse );
             } catch (dropErr: any) {
                 console.warn('drop failed, continuing to save children:', dropErr);
             }
@@ -179,7 +164,6 @@ export async function saveFormChilds(
                 columns: columns,
                 sessionId: sessionId,
             };
-            console.log('createFormPayload =>', i, JSON.stringify(createFormPayload));
             const result = await createForm(createFormPayload);
 
             if (!result.success) {
@@ -225,27 +209,10 @@ export async function createForm(
         const apiPayload = {
             tableName,
             columns: payload.columns || [],
-            sessionId: payload.sessionId || '',
+            sessionid: payload.sessionId || '',
         };
-        console.log('call API ', CREATE_OBJECT_ENDPOINT, 'Payload => ', JSON.stringify(apiPayload));
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(apiPayload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data = await response.json();
-        return {
-            success: true,
-            data,
-        };
+        const data = await __callp(apiPayload, endpoint);
+        return { success:true, data:data, };
     } catch (err: any) {
         console.error('Error in createForm (NewPanel):', err);
         return {

@@ -1,6 +1,6 @@
 // panel/ts/NewPanel.ts
 import { DOMAIN_WEB, DOMAIN_QONLY_WEB } from '../../global';
-import { getCookies } from './../../ecom/ts/public'; // Adjust relative path as needed
+import { __callp } from './../../callapi';
 
 export const GET_OBJECT_SCHEMA_ENDPOINT = `${DOMAIN_QONLY_WEB()}/api/get-object-schema`;
 export const CREATE_OBJECT_ENDPOINT = `${DOMAIN_WEB()}/api/save-object`;
@@ -65,28 +65,11 @@ export async function showForm(
 
   try {
     const apiPayload: ShowFormPayload = { tableName, src: payload.src };
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(apiPayload),
-    });
-
-    const sessionToken = response.headers.get('X-Session-Token') || response.headers.get('x-session-token');
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`HTTP status ${response.status}: ${errorText}`);
-    }
-
-    const data = await response.json();
-
+    const data = await __callp( apiPayload, endpoint );
     return {
-      success: true,
-      sessionToken: sessionToken || "",
-      data,
+      success:true,
+      sessionToken: data.sessionToken || "",
+      data:data,
     };
 
   } catch (err: any) {
@@ -118,34 +101,10 @@ export async function createForm(
     const apiPayload = {
       tableName,
       columns: payload.columns || [],
-      sessionId: payload.sessionId || '',
+      sessionid: payload.sessionId || '',
     };
-
-    // Retrieve public-client cookie value
-    const cookies = getCookies({ attribute: ['public-client'] });
-    const publicClientValue = cookies['public-client'] || '';
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Session-Token': payload.sessionToken || "",
-        'X-Public-Client': publicClientValue,
-      },
-      body: JSON.stringify(apiPayload),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`HTTP status ${response.status}: ${errorText}`);
-    }
-
-    const data = await response.json();
-    
-    return {
-      success: true,
-      data,
-    };
+    const data = await __callp(apiPayload, endpoint);
+    return { success: true, data:data, };
   } catch (err: any) {
     console.error('Error in createForm (NewPanel):', err);
     return {
@@ -166,28 +125,12 @@ export async function getList(
 
   if (!colId) {
     return {
-      success: false,
-      error: "Missing required parameter 'col_id'.",
+      success: false, error: "Missing required parameter 'col_id'.",
     };
   }
-
   try {
     const apiPayload: GetListPayload = { col_id: colId };
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(apiPayload),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`HTTP status ${response.status}: ${errorText}`);
-    }
-
-    const data = await response.json();
+    const data = await __callp(apiPayload, endpoint);
     return {
       success: true,
       data,

@@ -17,7 +17,7 @@ import { DEFAULT_ROW_START, DEFAULT_ROW_END, PAGE_SIZE } from './config';
 import Button from './Button';
 import type { ButtonConfig } from './Button';
 import { renderFontAwesomeIcon } from './customer/FontAwesomeIcon';
-import { loader_left_menu } from './global';
+import { loader_left_menu,object_mn } from './global';
 
 // Imports from the ./panel folder
 import NewPanel from './panel/NewPanel';
@@ -25,6 +25,7 @@ import EditPanel from './panel/EditPanel';
 import DeletePanel from './panel/DeletePanel';
 import ViewPanel from './panel/ViewPanel';
 import HtmlPanel from './panel/HtmlPanel';
+import ChecklistPanel from './panel/ChecklistPanel';
 import Configuration from './panel/Configuration';
 import ObjectRecords from './panel/ObjectRecords';
 import ObjectPanel from './customer/ObjectPanel';
@@ -692,6 +693,10 @@ export const ResponsiveLayout: React.FC<ResponsiveLayoutProps> = ({ domainFunc }
           );
         case 'htmlpanel':
           return <HtmlPanel />;
+        case 'checklistpanel':
+          return <ChecklistPanel fromobjectid={object_mn}
+              toobjectid={selectedMenu?.formid || ''}
+              sessionid={SESSION_ID}/>;
         case 'configuration':
           return <Configuration />;
         case 'newpanel':

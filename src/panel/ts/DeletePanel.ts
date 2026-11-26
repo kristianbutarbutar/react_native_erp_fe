@@ -1,5 +1,6 @@
 // panel/ts/DeletePanel.ts
 import { DOMAIN_WEB } from '../../global';
+import { __callp } from './../../callapi';
 
 export const DROP_OBJECT_ENDPOINT = `${DOMAIN_WEB()}/api/drop`;
 
@@ -37,24 +38,9 @@ export async function dropObjectItem(
     try {
         const apiPayload = {
             tableName,
-            columns: [{ col_name: "id", value: recordId }]
+            columns: [{ col_name: "id", value: recordId }], sessionid:`${payload.sessionid}` || "",
         };
-
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Session-Token': `${payload.sessionid}` || "",
-            },
-            body: JSON.stringify(apiPayload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data = await response.json();
+        const data = await __callp(apiPayload, endpoint);
         return {
             success: true,
             data,

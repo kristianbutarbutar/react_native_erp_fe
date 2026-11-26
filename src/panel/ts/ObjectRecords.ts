@@ -1,5 +1,6 @@
 // panel/ts/ObjectRecords.ts
 import { getTableRecords, type WhereClauseItem } from '../../apiService';
+import { __callp } from './../../callapi';
 
 export interface TableRecordsPayload {
     tableName: string;
@@ -25,10 +26,7 @@ export async function tableRecords<T = any>(
             row_start: payload.row_start ?? 1,
             row_end: payload.row_end ?? 10,
         };
-
-       // console.log('Calling tableRecords with payload:', JSON.stringify(queryParams));
-        const response = await getTableRecords<T>(queryParams);
-        return response;
+        return await getTableRecords<T>(queryParams);
     } catch (error) {
         console.error('Error in tableRecords (ObjectRecords.ts):', error);
         throw error;

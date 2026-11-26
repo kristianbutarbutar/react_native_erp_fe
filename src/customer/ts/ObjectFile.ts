@@ -1,6 +1,7 @@
 // customer/ObjectFile.ts
 
 import { DOMAIN_UPLOAD_WEB } from '../../global';
+import { __callp } from './../../callapi';
 
 const API_DOMAIN_UPLOAD = DOMAIN_UPLOAD_WEB();
 
@@ -107,25 +108,8 @@ export async function doUpload(
             files: formattedFiles, htmleditor: inputHtmlEditor, recordid: recordid,
         };
 
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Session-Token': input.sessionid || "",
-            },
-            body: JSON.stringify(requestPayload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data = await response.json();
-        return {
-            success: true,
-            data,
-        };
+        const data = await __callp(requestPayload, endpoint);
+        return { success: true, data, };
     } catch (err: any) {
         return {
             success: false,

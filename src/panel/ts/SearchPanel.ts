@@ -1,5 +1,6 @@
 // src/panel/ts/SearchPanel.ts
 import { getTableRecords } from './../../apiService';
+import { __callp } from './../../callapi';
 
 export interface SearchWhereItem {
   col_name: string;
@@ -48,7 +49,6 @@ export const doSearch = async <T = any>(payload: DoSearchPayload, payloadShared:
     row_end: payload.row_end || 10,
   };
 
-  //console.log('Calling doSearch getTableRecords with validated payload:', JSON.stringify(queryPayload));
   try {
     
     const result = await getTableRecords(queryPayload);

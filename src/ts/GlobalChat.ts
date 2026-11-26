@@ -1,4 +1,6 @@
 // src/ts/GlobalChat.ts
+import { __callp } from './../callapi';
+import { __globalchat } from './../global';
 
 // Define the input parameter type for loadMenu
 export interface LoadMenuParams {
@@ -25,23 +27,10 @@ export const saveObject = async (
   endpoint: string = DOMAIN_REG_OBJECT_ENDPOINT,
 ) => {
   try {
-    const activeSessionId = sessionid || params.sessionid;
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json', 'X-Session-Token': 'GUEST_CHAT_TOKEN',
-        ...(activeSessionId ? { 'Authorization': `Bearer ${activeSessionId}` } : {}),
-      },
-      body: JSON.stringify({
+    return await __callp({
         objectid: params.objectid,
-        columns: params.columns
-      }),
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status} ${response.statusText}`);
-    }
-    const data = await response.json();
-    return data;
+        columns: params.columns, sessionid : params.sessionid || sessionid || "",
+      }, endpoint);
   } catch (error) {
     console.error('Error in saveObject:', error);
     throw error;
@@ -54,20 +43,7 @@ export const __QC = async (
   endpoint: string = DOMAIN_COLUMNS_ENDPOINT,
 ) => {
   try {
-    const activeSessionId = sessionid || params.sessionid;
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(activeSessionId ? { 'Authorization': `Bearer ${activeSessionId}` } : {}),
-      },
-      body: JSON.stringify({ objectid: params.objectid }),
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status} ${response.statusText}`);
-    }
-    const data = await response.json();
-    return data;
+    return await __callp({ objectid: params.objectid, sessionid: params.sessionid || sessionid || "" }, endpoint);
   } catch (error) {
     console.error('Error in __QC:', error);
     throw error;
@@ -80,27 +56,12 @@ export const qObject = async (
   endpoint: string = DOMAIN_Q_OBJECT_ENDPOINT,
 ) => {
   try {
-    const activeSessionId = sessionid || params.sessionid;
-
     const __payload = {
       objectid: params.objectid,
       whereClause: params.whereClause,
-      filterColumns: params.filterColumns
+      filterColumns: params.filterColumns, sessionid:params.sessionid||sessionid||"",
     };
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(activeSessionId ? { 'Authorization': `Bearer ${activeSessionId}` } : {}),
-      },
-      body: JSON.stringify(__payload),
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status} ${response.statusText}`);
-    }
-    const data = await response.json();
-    return data;
+    return await __callp( __payload, endpoint );
   } catch (error) {
     console.error('Error in qObject:', error);
     throw error;
@@ -117,7 +78,7 @@ export const registerGuest = async (
 ): Promise<string> => {
   try {
     // 1. Fetch schema columns for the portal user form
-    const __cols = await qObject({ objectid: "31071f72-7bdc-4140-a505-39eccbdef7e9", sessionid: params.sessionid, whereClause: [{ col_name: "pid", value: "PORTAL_USER_FORM_ID" }], filterColumns: [] });
+    const __cols = await qObject({ objectid: __globalchat, sessionid: params.sessionid, whereClause: [{ col_name: "pid", value: "PORTAL_USER_FORM_ID" }], filterColumns: [] });
     let _forms: any = [];
     if (__cols && __cols.data) {
       const ____cols = __cols.data;

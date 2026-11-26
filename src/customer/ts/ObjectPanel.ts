@@ -1,6 +1,7 @@
 // customer/ObjectPanel.ts
 
 import { DOMAIN_WEB, DOMAIN_QONLY_WEB, object_mn } from '../../global';
+import { __callp } from './../../callapi';
 
 export const QUERY_OBJECT_ENDPOINT = `${DOMAIN_WEB()}/api/query-object`;
 export const QUERY_TABS_ENDPOINT = `${DOMAIN_QONLY_WEB()}/api/inquery`;
@@ -93,25 +94,8 @@ export async function getTabs(
             recordid: input.recordid,
             ...(input.sessionId ? { sessionId: input.sessionId } : {}),
         };
-
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(requestPayload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data = await response.json();
-        return {
-            success: true,
-            data,
-        };
+        const data = await __callp(requestPayload, endpoint);
+        return { success: true, data, };
     } catch (err: any) {
         console.error('Error in getTabs (ObjectPanel):', err);
         return {
@@ -134,7 +118,7 @@ export async function getParentTab(
     endpoint?: string
 ): Promise<GetTabsResult> {
     const tabsPayload: GetTabsPayload = {
-        objectid: object_mn, //'e11f7c82-419b-4e12-b94d-7a3b2c1d0e5f',
+        objectid: object_mn,
         columns: [
             {
                 col_name: 'id',

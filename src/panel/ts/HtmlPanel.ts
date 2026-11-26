@@ -1,5 +1,5 @@
 // panel/ts/HtmlPanel.ts
-
+import { __callp } from './../../callapi';
 import { doUpload, type DoUploadResult } from './../../customer/ts/ObjectFile';
 import { DOMAIN_UPLOAD_WEB } from '../../global';
 
@@ -125,9 +125,6 @@ export async function readFileByPID(params: ReadFileByPidParams): Promise<any> {
       console.warn('readFileByPID: Missing PID in input parameters.');
       return null;
     }
-
-    const queryEndpoint = '/api/query-object';
-
     const payload = {
       objectid: 'UPLOADED_FILES_FORM_ID',
       whereClause: [
@@ -138,21 +135,7 @@ export async function readFileByPID(params: ReadFileByPidParams): Promise<any> {
       ],
       noOfRow: 1,
     };
-
-    const response = await fetch(queryEndpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to query object by PID: ${response.statusText}`);
-    }
-
-    const result = await response.json();
-    return result;
+    return await __callp(payload, '/api/query-object');
   } catch (err: any) {
     console.error('Error in readFileByPID:', err);
     return null;

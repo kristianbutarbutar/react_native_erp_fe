@@ -1,5 +1,6 @@
 // src/customer/FileExplorerPanel.ts
 import {DOMAIN_WEB} from '../../global';
+import { __callp } from './../../callapi';
 
 const API_DOMAIN_WEB = DOMAIN_WEB(); 
 
@@ -43,22 +44,7 @@ export async function loadFiles(
             row_end: rowEnd,
             whereClause: [{ col_name: "pid", value: input.filegroupid }]
         };
-
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                ...(sessionId ? { 'x-session-id': sessionId } : {}),
-            },
-            body: JSON.stringify(requestPayload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data = await response.json();
+        const data = await __callp( requestPayload, endpoint );
         return {
             success: true,
             data,

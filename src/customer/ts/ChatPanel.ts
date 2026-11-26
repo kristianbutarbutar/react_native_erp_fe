@@ -1,4 +1,5 @@
 import {DOMAIN_CHAT_WEB} from '../../global';
+import { __callp } from './../../callapi';
 
 const API_BASE_CHAT_URL = DOMAIN_CHAT_WEB(); 
 
@@ -28,22 +29,10 @@ export async function callChat(
   endpoint: string = `${API_BASE_CHAT_URL}/api/chat`
 ): Promise<ChatResponse> {
   try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(params),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    const result = await response.json();
+    const data = await __callp(params, endpoint);    
     return {
       success: true,
-      data: result,
+      data: data,
     };
   } catch (error: any) {
     console.error('Failed to call chat API:', error);

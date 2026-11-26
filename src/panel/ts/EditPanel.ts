@@ -1,5 +1,6 @@
 // panel/ts/EditPanel.ts
 import { DOMAIN_WEB, DOMAIN_QONLY_WEB } from '../../global';
+import { __callp } from './../../callapi';
 
 export const GET_OBJECT_SCHEMA_ENDPOINT = `${DOMAIN_QONLY_WEB()}/api/get-object-schema`;
 export const UPDATE_OBJECT_ENDPOINT = `${DOMAIN_WEB()}/api/update-object`;
@@ -62,33 +63,11 @@ export async function showForm(
       error: "Missing required parameter 'ObjectId'.",
     };
   }
-
   try {
     const apiPayload: ShowFormPayload = { tableName, src: `https://amgreat.id` };
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(apiPayload),
-    });
-
-    const sessionToken = response.headers.get('X-Session-Token');
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`HTTP status ${response.status}: ${errorText}`);
-    }
-
-    const data = await response.json();
-    return {
-      success: true,
-      data,
-      sessionToken: sessionToken || ""
-    };
+    const data = await __callp(apiPayload, endpoint);
+    return { success:true, data:data, sessionToken: data.sessionToken || "" };
   } catch (err: any) {
-    console.error('Error in showForm:', err);
     return {
       success: false,
       error: err?.message || 'Failed to fetch object schema',
@@ -105,41 +84,24 @@ export async function updateObject(
   payload: UpdateObjectPayload,
   endpoint: string = UPDATE_OBJECT_ENDPOINT
 ): Promise<UpdateObjectResult> {
-  const tableName = payload?.tableName?.trim();
+  const objectid = payload?.tableName?.trim();
   const recordId = payload?.recordid?.trim();
 
-  if (!tableName || !recordId) {
+  if (!objectid || !recordId) {
     return {
       success: false,
-      error: "Missing required parameters 'tableName' or 'recordid'.",
+      error: "Missing required parameters 'object id' or 'recordid'.",
     };
   }
 
   try {
     const apiPayload = {
-      tableName,
+      tableName:objectid,
       recordid: recordId,
       sessionid: payload.sessionToken || '',
       columns: payload.columns || [],
     };
-
-    console.log("updateObject > payload.sessionToken > ", payload.sessionToken);
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Session-Token': payload.sessionToken || "",
-      },
-      body: JSON.stringify(apiPayload),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`HTTP status ${response.status}: ${errorText}`);
-    }
-
-    const data = await response.json();
+    const data = await __callp(apiPayload, endpoint);
     return {
       success: true,
       data,
@@ -170,26 +132,8 @@ export async function getList(
   }
 
   try {
-    const apiPayload: GetListPayload = { col_id: colId };
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(apiPayload),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`HTTP status ${response.status}: ${errorText}`);
-    }
-
-    const data = await response.json();
-    return {
-      success: true,
-      data,
-    };
+    const data = await __callp({ col_id: colId }, endpoint);
+    return { success:true, data:data, };
   } catch (err: any) {
     console.error('Error in getList:', err);
     return {
@@ -198,5 +142,4 @@ export async function getList(
     };
   }
 }
-
 export default showForm;

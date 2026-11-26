@@ -1,6 +1,8 @@
 // customer/ts/CustomerPortal.ts
-
+import { __callp } from './../callapi';
 import { fetchHtmlStream } from './../panel/ts/HtmlPanel';
+
+const DOMAIN_QUERY_OBJECT_ENDPOINT = '/api/query-object';
 
 // Define the input parameter type for loadMenu
 export interface LoadMenuParams {
@@ -16,8 +18,6 @@ export interface ShowHtmlParams {
   [key: string]: any;
 }
 
-const DOMAIN_QUERY_OBJECT_ENDPOINT = '/api/query-object';
-
 /**
  * Loads the menu by calling the configurable query-object API.
  * 
@@ -32,26 +32,11 @@ export const loadMenu = async (
   endpoint: string = DOMAIN_QUERY_OBJECT_ENDPOINT,
 ) => {
   try {
-    const activeSessionId = sessionid || params.sessionid;
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(activeSessionId ? { 'Authorization': `Bearer ${activeSessionId}` } : {}),
-      },
-      body: JSON.stringify({
+    const data = await __callp({
         objectid: params.objectid,
         whereClause: params.whereClause,
-        filterColumns: params.filterColumns,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status} - ${response.statusText}`);
-    }
-
-    const data = await response.json();
+        filterColumns: params.filterColumns,sessionid:params.sessionid|| sessionid || "",
+      }, endpoint);
     return data;
   } catch (error) {
     console.error('Error in loadMenu:', error);

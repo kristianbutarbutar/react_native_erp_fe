@@ -1,6 +1,8 @@
 // panel/ts/Configuration.ts
-export const QUERY_OBJECT_ENDPOINT = `/api/query-object`; //http://localhost:3000/api/query-object';
-export const QUERY_TABS_ENDPOINT = `/api/inquery`;//'http://localhost:3001/api/query';
+import { __callp } from './../../callapi';
+
+export const QUERY_OBJECT_ENDPOINT = `/api/query-object`;
+export const QUERY_TABS_ENDPOINT = `/api/inquery`;
 
 export interface WhereClauseItem {
     col_name: string;
@@ -60,21 +62,7 @@ export async function loadTabs(
             whereClause: payload?.whereClause,
             ...(payload?.sessionId ? { sessionId: payload.sessionId } : {}),
         };
-
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(apiPayload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data = await response.json();
+        const data = __callp( apiPayload, endpoint );
         return {
             success: true,
             data,
@@ -107,21 +95,7 @@ export async function getTabs(
             filterColumns: ['id', 'pid', 'label', 'level', 'target_tsx', 'formid', 'icon'],
             recordid: input.recordid,
         };
-        //console.log("getTabs > endpoint = ", QUERY_TABS_ENDPOINT, " Payload = ", JSON.stringify(requestPayload));
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(requestPayload),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP status ${response.status}: ${errorText}`);
-        }
-
-        const data = await response.json();
+        const data = __callp( requestPayload, endpoint );
         return {
             success: true,
             data,

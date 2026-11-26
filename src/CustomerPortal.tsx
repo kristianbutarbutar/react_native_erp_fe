@@ -726,15 +726,10 @@ export default function CustomerPortal({
             </View>
 
             {/* ================= BOTTOM FOOTER BAR ================= */}
-            <View style={[styles.bottomMenuBox, { backgroundColor: theme.cardBg }]}>
-                <Text style={[styles.font12, { color: theme.textColor, opacity: 0.7, textAlign: 'center' }]} numberOfLines={1}>
-                    Quick Links | Privacy Policy | Terms of Service | Support Desk
-                </Text>
-            </View>
 
             <View style={[styles.bottomBox, { backgroundColor: theme.cardBg }]}>
                 <Text style={[styles.font12, { color: theme.textColor, opacity: 0.6, textAlign: 'center' }]} numberOfLines={1}>
-                    © 2026 {domain}. All rights reserved. Powered by High-Performance Enterprise Solutions.
+                    © 2026 {domain}. All rights reserved.
                 </Text>
             </View>
 

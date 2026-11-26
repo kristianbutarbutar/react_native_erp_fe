@@ -72,6 +72,7 @@ export interface ObjectPanelProps {
     actionContent?: React.ReactNode;
     navigationContent?: React.ReactNode;
     recordsContent?: React.ReactNode;
+    generalPanelTitleFunc?:(title:string) => void;
     onFilterPress?: () => void;
     selectedRecordForPrinting?: React.MutableRefObject<
         Array<{ objectid: string; recordid: string; sessionid: string }>
@@ -320,6 +321,7 @@ export const ObjectPanel: React.FC<ObjectPanelProps> = ({
     actionContent,
     navigationContent,
     recordsContent,
+    generalPanelTitleFunc,
     onFilterPress,
     selectedRecordForPrinting,
     children,
@@ -412,6 +414,10 @@ export const ObjectPanel: React.FC<ObjectPanelProps> = ({
 
             const response = await tableRecords(queryPayload);
 
+            if(!response || !response.success) {
+                return;
+            }
+
             let rawResponse = response;
             if (typeof response === 'string') {
                 try {
@@ -419,6 +425,10 @@ export const ObjectPanel: React.FC<ObjectPanelProps> = ({
                 } catch (e) {
                     // ignore parsing error
                 }
+            }
+
+            if(generalPanelTitleFunc){
+                generalPanelTitleFunc( rawResponse.objectLabel );
             }
 
             const rawTableHtml =
