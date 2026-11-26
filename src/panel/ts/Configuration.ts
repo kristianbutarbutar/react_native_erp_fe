@@ -62,7 +62,7 @@ export async function loadTabs(
             whereClause: payload?.whereClause,
             ...(payload?.sessionId ? { sessionId: payload.sessionId } : {}),
         };
-        const data = __callp( apiPayload, endpoint );
+        const data = await __callp( apiPayload, endpoint );
         return {
             success: true,
             data,
@@ -95,7 +95,7 @@ export async function getTabs(
             filterColumns: ['id', 'pid', 'label', 'level', 'target_tsx', 'formid', 'icon'],
             recordid: input.recordid,
         };
-        const data = __callp( requestPayload, endpoint );
+        const data = await __callp( requestPayload, endpoint );
         return {
             success: true,
             data,

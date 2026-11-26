@@ -20,7 +20,7 @@ export const ecom_app_setting = "9cbb9cf4-246b-42b7-ad98-80c812d97f28";
 export const __sessionToken1 ='X-Session-Token';
 export const __sessionToken2 ='x-xession-token';
 export const  __publicClient = 'public-client';
-export const __globalchat = "31071f72-7bdc-4140-a505-39eccbdef7e9"
+export const __globalchat = "31071f72-7bdc-4140-a505-39eccbdef7e9";
 
 //export const loader_left_menu = "727d0327-fda5-428b-a79e-104e71fa9920";
 
