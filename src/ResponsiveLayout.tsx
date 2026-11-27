@@ -34,6 +34,7 @@ import Dashboard from './customer/Dashboard';
 import ChatPanel from './customer/ChatPanel';
 import LoginPanel from './customer/LoginPanel';
 import AlertPanel from './customer/AlertPanel';
+import CardPanel from './panel/CardPanel';
 
 export interface APIPayload {
   id: string;
@@ -674,6 +675,8 @@ export const ResponsiveLayout: React.FC<ResponsiveLayoutProps> = ({ domainFunc }
             );
           }
           return <ChatPanel uid={uid} sessionid={SESSION_ID} showChatPanelOpen={showChatPanelOpen} />;
+        case 'cardpanel':
+          return (<CardPanel objectid={"f17f188a-288f-4bf0-b1c2-f21731b480f6"} recordid="" noofcards={4} />);
         case 'objectpanel':
           return (
             <ObjectPanel
